@@ -331,7 +331,9 @@
 <summary>♫ Asesor de carpeta · Mejores parejas para mezclar</summary>
 <div class="advisorFilters"><label>Carpeta a estudiar<select id="fhAdvisorScope"><option value="latest">Última carpeta abierta</option><option value="all">Todas las pistas analizadas</option></select></label><label>Diferencia máxima de volumen<select id="fhAdvisorMaxLU"><option value="1">1 LU</option><option value="2">2 LU</option><option value="3" selected>3 LU</option><option value="4">4 LU</option><option value="6">6 LU</option><option value="all">Sin límite</option></select></label><label>Mostrar mejores parejas<select id="fhAdvisorLimit"><option value="20">20</option><option value="50" selected>50</option><option value="100">100</option></select></label></div>
 <p id="fhAdvisorScopeInfo" style="font-size:13px;color:#cbd3df;margin:8px 0"></p>
-<div class="advisorActions"><button id="fhAdvisorRun" type="button" disabled>Buscar mejores mezclas</button><button id="fhAdvisorStop" type="button" disabled>Detener búsqueda</button><span id="fhAdvisorStatus" role="status" style="font-size:13px;color:#e5b866"></span></div>
+<div class="advisorActions"><button id="fhAdvisorRun" type="button" disabled>Buscar mejores mezclas</button><button id="fhAdvisorStop" type="button" disabled>Detener</button><span id="fhAdvisorStatus" role="status" style="font-size:13px;color:#e5b866"></span></div>
+<div class="advisorActions" style="border-top:1px solid #89939f55;padding-top:10px"><label style="display:grid;gap:4px;font-size:12px">Pistas de la sesión automática<select id="fhAdvisorSessionLength"><option>5</option><option>10</option><option>15</option><option selected>20</option><option>30</option></select></label><button id="fhAdvisorSession" type="button" style="border-color:#b98c48;color:#e5b866;font-weight:bold" disabled>Crear sesión del asesor</button></div>
+<small>La sesión automática explora distintas parejas de partida y construye cadenas sin repetir pistas. Busca completar el número elegido y mejorar la calidad de las transiciones. No sustituye tu sesión manual.</small>
 <progress id="fhAdvisorProgress" max="1" value="0" hidden></progress>
 <div style="overflow:auto;max-height:430px"><table><thead><tr><th>Pista A</th><th>Pista B</th><th>Ajuste B</th><th>Diferencia LU</th><th>Compatibilidad</th><th>Acción</th></tr></thead><tbody id="fhAdvisorRows"></tbody></table></div>
 <div class="advisorActions"><button type="button" id="fhAdvisorPrev" disabled>Anterior</button><span id="fhAdvisorPage" style="font-size:12px;color:#cbd3df">—</span><button type="button" id="fhAdvisorNext" disabled>Siguiente</button></div><small>Estudia parejas de toda la selección sin necesitar Deck A. Usa los filtros de tempo, Camelot y tipo de sonoridad de arriba. Si falta la previsión de volumen se indica sonoridad original; una recomendación no garantiza la mezcla musical ni sustituye escucharla.</small>
@@ -344,6 +346,7 @@
 <details id="fhSetPlanner" style="border:1px solid #b98c48;border-radius:11px;background:linear-gradient(145deg,#272b33,#15171b);padding:12px;margin:12px 0">
 <style>
 #fhSetPlanner summary{cursor:pointer;color:#e5b866;font-weight:bold;font-size:16px}
+#fhSetPlanner [hidden]{display:none!important}
 #fhSetPlanner .setToolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
 #fhSetPlanner .setToolbar label{display:grid;gap:4px;font-size:12px}
 #fhSetPlanner .setToolbar select{min-width:110px}
@@ -356,12 +359,14 @@
 #fhSetPlanner .setActions{display:flex;flex-wrap:wrap;gap:4px;min-width:155px}
 </style>
 <summary>DJ Set Planner · Preparar sesión</summary>
-<div class="setToolbar"><label>Nombre de sesión<input id="fhSetName" type="text" maxlength="100" placeholder="Mi sesión DJ"></label><label>Número de pistas<select id="fhSetLength"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label><label>Diferencia máxima de volumen<select id="fhSetMaxLU"><option value="1">1 LU</option><option value="2">2 LU</option><option value="3" selected>3 LU</option><option value="4">4 LU</option><option value="6">6 LU</option><option value="all">Sin límite</option></select></label><button id="fhSetGenerate" type="button" class="setPrimary">Generar desde Deck A</button><button id="fhSetAddA" type="button">＋ Deck A</button><button id="fhSetAddB" type="button">＋ Deck B</button></div>
-<p class="setStatus">La propuesta usa todas las pistas analizadas, los filtros de tempo y Camelot de Smart Match y la diferencia máxima de volumen elegida aquí. Si hay un límite de LU, se requieren mediciones de volumen. Cada ajuste corresponde a una pareja consecutiva, no a un tempo fijo para toda la sesión.</p>
+<div class="setToolbar" role="group" aria-label="Tipo de sesión"><button type="button" id="fhSetModeManual" aria-pressed="true" class="setPrimary">Mi sesión</button><button type="button" id="fhSetModeAdvisor" aria-pressed="false">Sesión del asesor</button></div>
+<p id="fhSetModeHelp" class="setStatus">Tu lista personal. Añade o reordena las pistas como prefieras.</p>
+<div class="setToolbar"><label>Nombre de sesión<input id="fhSetName" type="text" maxlength="100" placeholder="Mi sesión DJ"></label><label id="fhSetLengthWrap">Número de pistas<select id="fhSetLength"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></label><label>Diferencia máxima de volumen<select id="fhSetMaxLU"><option value="1">1 LU</option><option value="2">2 LU</option><option value="3" selected>3 LU</option><option value="4">4 LU</option><option value="6">6 LU</option><option value="all">Sin límite</option></select></label><button id="fhSetGenerate" type="button" class="setPrimary">Generar desde Deck A</button><button id="fhSetAdvisorBuild" type="button" class="setPrimary" hidden>Ir al asesor de carpeta</button><button id="fhSetAddA" type="button">＋ Deck A</button><button id="fhSetAddB" type="button">＋ Deck B</button></div>
+<p class="setStatus">Cada ajuste corresponde a una pareja consecutiva, no a un tempo fijo para toda la sesión. Las dos listas activas son independientes; guárdalas con nombre para recuperarlas después de cerrar la app.</p>
 <p id="fhSetSummary" class="setStatus" role="status">Añade pistas manualmente o genera una propuesta.</p>
 <div class="setTable"><table><thead><tr><th>Orden</th><th>Pista</th><th>BPM / Camelot</th><th>Ajuste desde anterior</th><th>Diferencia LU</th><th>Transición</th><th>Acciones</th></tr></thead><tbody id="fhSetRows"></tbody></table></div>
 <div class="setToolbar"><button id="fhSetSave" type="button" class="setPrimary" disabled>Guardar sesión</button><button id="fhSetM3u" type="button" class="setPrimary" disabled>Exportar M3U8 · Rekordbox</button><button id="fhSetExport" type="button" disabled>Exportar sesión CSV</button><button id="fhSetClear" type="button" disabled>Vaciar sesión</button></div>
-<div class="setToolbar" style="border-top:1px solid #89939f55;padding-top:10px"><label style="flex:1;min-width:180px">Mis sesiones guardadas<select id="fhSetSaved"><option value="">Selecciona una sesión</option></select></label><button id="fhSetLoad" type="button" disabled>Cargar sesión</button><button id="fhSetDelete" type="button" disabled>Eliminar guardada</button><button id="fhSetLinkFolder" type="button" disabled>Vincular carpeta MP3</button><input id="fhSetFolderInput" type="file" webkitdirectory multiple hidden style="display:none"></div>
+<div class="setToolbar" style="border-top:1px solid #89939f55;padding-top:10px"><label style="flex:1;min-width:180px"><span id="fhSetSavedLabel">Mis sesiones guardadas</span><select id="fhSetSaved"><option value="">Selecciona una sesión</option></select></label><button id="fhSetLoad" type="button" disabled>Cargar sesión</button><button id="fhSetDelete" type="button" disabled>Eliminar guardada</button><button id="fhSetLinkFolder" type="button" disabled>Vincular carpeta MP3</button><input id="fhSetFolderInput" type="file" webkitdirectory multiple hidden style="display:none"></div>
 <dialog id="fhSetM3uDialog" style="color:#e8edf2;background:linear-gradient(145deg,#292e36,#15171b);border:1px solid #b98c48;border-radius:13px;width:min(760px,88vw);max-height:85vh;padding:18px;overflow:auto">
 <style>
 #fhSetM3uDialog::backdrop{background:#000b}
@@ -438,7 +443,7 @@ function saveHistory(){try{const h=historyRead();h.unshift({date:new Date().toLo
 <button id="fhTagUseMusicAnalysis" type="button" style="border-color:#b98c48;color:#e5b866;margin-top:8px">Rellenar datos musicales y bitrate (si faltan)</button><button type="button" id="fhTagFromLibrary">Usar datos del catálogo</button><button type="button" id="fhTagToLibrary">Guardar ficha en catálogo</button><p><small>La edición de etiquetas conserva el audio y las carátulas compatibles. El original no se modifica.</small></p>
 <p id="fhTagStatus" role="status" aria-live="polite"></p>
 <button type="button" id="fhTagPrepare">Preparar copia con etiquetas</button> <button type="button" id="fhTagApply">Incluir en el guardado con ganancia</button> <button type="button" id="fhTagReset">Restablecer etiquetas</button> <button type="button" id="fhTagClose">Cerrar</button>
-</dialog><dialog id="fhSettings"><h2>⚙ Ajustes</h2><label for="fhTheme">Acabado visual</label><select id="fhTheme"><option value="silver">Titanium Luxury</option><option value="carbon">Carbon Black</option><option value="orange">Titanium Orange</option></select><button id="fhUpdate">Actualizar aplicación</button><form method="dialog"><button>Cerrar</button></form></dialog><dialog id="fhInfo"><h2>Ferhugar Music Premium Edition</h2><p><strong>Versión 6.33</strong> · Titanium DJ Studio</p><p>Analizador de BPM y tonalidad musical (estimaciones).</p><p>Aplicación local de análisis y comparación musical.</p><button type="button" id="fhInstallMusicAbout">Instalar Music por separado</button><form method="dialog"><button>Cerrar</button></form></dialog><script>(()=>{const e=id=>document.getElementById(id);e('fhGear').onclick=()=>{e('fhTheme').value=e('theme').value;e('fhSettings').showModal()};e('fhAbout').onclick=()=>e('fhInfo').showModal();e('fhTheme').onchange=()=>{e('theme').value=e('fhTheme').value;e('theme').dispatchEvent(new Event('change'))};e('fhUpdate').onclick=()=>e('refreshApp').click()})();</script><script>(()=>{const e=id=>document.getElementById(id);e('djAnalyze').onclick=async()=>{const f=window.djSelectedFile||e('djAudioFile').files[0];if(!f){e('djAnalysisStatus').textContent='Selecciona una canción primero.';return}const b=e('djAnalyze');b.disabled=true;e('djBpm').textContent=e('djKey').textContent='—';window.rgLast=NaN;for(const id of ['djRms','djPeak','djGain'])e(id).textContent='—';let ctx;try{if(f.size>100*1024*1024)throw Error('Archivo demasiado grande (máximo 100 MB).');e('djAnalysisStatus').textContent='Decodificando audio…';ctx=new AudioContext();let a,scale=1,verified=false;try{const bytes=window.fhShiftMp3(new Uint8Array(await f.arrayBuffer()),-8,true);a=await ctx.decodeAudioData(bytes.buffer);let q=0;for(let c=0;c<a.numberOfChannels;c++)for(const v of a.getChannelData(c))q=Math.max(q,Math.abs(v));if(q>=.9999)throw Error('Pico no verificable');scale=10**(8*1.505149978/20);verified=true;e('djPeakDiagnostic').textContent='Pico: análisis con atenuación temporal de 12 dB'}catch(err){e('djPeakDiagnostic').textContent='Analizador MP3: '+err.message;a=await ctx.decodeAudioData(await f.arrayBuffer())}let sum=0,peak=0,count=0;for(let ch=0;ch<a.numberOfChannels;ch++){const samples=a.getChannelData(ch);for(let i=0;i<samples.length;i++){const v=samples[i]*scale;sum+=v*v;peak=Math.max(peak,Math.abs(v));count++}}const rms=10*Math.log10(sum/count),pk=!verified&&peak>=.9999?NaN:20*Math.log10(peak);if(!Number.isFinite(pk))e('djPeak').textContent='No verificable (posible recorte)';if(Number.isFinite(rms)&&Number.isFinite(pk)){const gain=Math.min(-14-rms,-1-pk);e('djRms').textContent=rms.toFixed(1)+' dBFS';e('djPeak').textContent=pk.toFixed(1)+' dBFS';e('djGain').textContent=(gain>0?'+':'')+gain.toFixed(1)+' dB'}e('rgCurrent').textContent='Calculando…';window.rgLast=NaN;try{const off=new OfflineAudioContext(Math.min(2,a.numberOfChannels),Math.ceil(a.duration*48000),48000),src=off.createBufferSource();src.buffer=a;src.connect(off.destination);src.start();const b=await off.startRendering(),hop=4800,blocks=Math.floor(b.length/hop),energy=new Float64Array(blocks);for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);let x1=0,x2=0,y1=0,y2=0,u1=0,u2=0,v1=0,v2=0;for(let i=0;i<blocks*hop;i++){const z=x[i],y=1.53512485958697*z-2.69169618940638*x1+1.19839281085285*x2+1.69065929318241*y1-.73248077421585*y2;x2=x1;x1=z;y2=y1;y1=y;const v=y-2*u1+u2+1.99004745483398*v1-.99007225036621*v2;u2=u1;u1=y;v2=v1;v1=v;energy[Math.floor(i/hop)]+=v*v/hop}}const windows=[];for(let i=0;i+3<blocks;i++){const z=(energy[i]+energy[i+1]+energy[i+2]+energy[i+3])/4;if(z*scale*scale>10**((-70+.691)/10))windows.push(z)}if(windows.length){const mean=windows.reduce((p,q)=>p+q,0)/windows.length,gate=mean/10,kept=windows.filter(z=>z>=gate);window.rgLast=-.691+10*Math.log10(kept.reduce((p,q)=>p+q,0)/kept.length)+20*Math.log10(scale);e('rgCurrent').textContent=window.rgLast.toFixed(1)+' LUFS';const target=Math.max(-24,Math.min(-8,Number(e('rgTarget').value)||-16));const adj=Math.min(target-window.rgLast,-1-pk);e('rgAdvice').textContent=adj.toFixed(1)+' dB';e('djGain').textContent=Number.isFinite(adj)?adj.toFixed(1)+' dB':'Pico no verificable'}else e('rgCurrent').textContent='No disponible'}catch(err){e('rgCurrent').textContent='No disponible';e('rgAdvice').textContent='RMS alternativo'}if(window.fhStudioPrecompute){e('djAnalysisStatus').textContent='Midiendo pico verdadero…';await window.fhStudioPrecompute(f,a,scale,verified)}const rate=11025,n=Math.min(Math.floor(a.duration*rate),rate*90);if(n<rate*8)throw Error('Se necesitan al menos 8 segundos.');const x=new Float32Array(n),src=a.getChannelData(0),src2=a.numberOfChannels>1?a.getChannelData(1):src;for(let i=0;i<n;i++){let j=Math.floor(i*a.sampleRate/rate);x[i]=(src[j]+src2[j])/2}const hop=110,env=[];let prev=0;for(let i=0;i+hop<n;i+=hop){let p=0;for(let j=i;j<i+hop;j++)p+=x[j]*x[j];p=Math.log1p(1000*p/hop);env.push(Math.max(0,p-prev));prev=p}let best=-1,bpm=0;for(let t=70;t<=180;t+=.25){const lag=Math.round(60*rate/hop/t);let c=0,u=0,v=0;for(let j=lag;j<env.length;j++){c+=env[j]*env[j-lag];u+=env[j]**2;v+=env[j-lag]**2}c/=Math.sqrt(u*v)||1;if(c>best){best=c;bpm=t}}e('djBpm').textContent=best>.08?String(Math.round(bpm*10)/10):'No concluyente';e('djAnalysisStatus').textContent='Estimando tonalidad…';await new Promise(r=>setTimeout(r,20));const chroma=new Float64Array(12),N=2048;for(let start=0;start+N<n;start+=rate){for(let midi=43;midi<=83;midi++){const freq=440*2**((midi-69)/12),coef=2*Math.cos(2*Math.PI*freq/rate);let q1=0,q2=0;for(let j=0;j<N;j++){const q=x[start+j]*(.5-.5*Math.cos(2*Math.PI*j/(N-1)))+coef*q1-q2;q2=q1;q1=q}chroma[midi%12]+=Math.sqrt(Math.max(0,q1*q1+q2*q2-coef*q1*q2))}}const profiles=[[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17]],names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];let scores=[];const avg=chroma.reduce((a,b)=>a+b,0)/12;for(let m=0;m<2;m++)for(let k=0;k<12;k++){let c=0,u=0,v=0;const p=profiles[m],mean=p.reduce((a,b)=>a+b,0)/12;for(let j=0;j<12;j++){const aa=chroma[(j+k)%12]-avg,bb=p[j]-mean;c+=aa*bb;u+=aa*aa;v+=bb*bb}scores.push({c:c/(Math.sqrt(u*v)||1),name:names[k]+(m?' menor':' mayor')})}scores.sort((a,b)=>b.c-a.c);e('djKey').textContent=scores[0].c>.35?scores[0].name:'No concluyente';e('djAnalysisStatus').textContent='Estimación de los primeros '+Math.round(n/rate)+' segundos. El tempo puede aparecer a mitad o doble y la tonalidad puede variar.'}catch(err){e('djAnalysisStatus').textContent='No se pudo analizar: '+err.message}finally{if(ctx)ctx.close().catch(()=>{});b.disabled=false}}})();</script><script>(()=>{const e=id=>document.getElementById(id);const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();function choose(f){window.djSelectedFile=f;e('djChosen').textContent='Seleccionada: '+f.name;e('djBpm').textContent=e('djKey').textContent='—';e('djAnalysisStatus').textContent='Lista para analizar.'}e('djPick').onclick=()=>e('djAudioFile').click();e('djAudioFile').addEventListener('change',()=>{if(e('djAudioFile').files[0]){choose(e('djAudioFile').files[0]);if(e('djAudioFile').files.length>1)e('djChosen').textContent=e('djAudioFile').files.length+' canciones seleccionadas'}});function search(){const q=norm(e('djSearch').value).trim();const list=entries.filter(x=>q.split(/\s+/).every(t=>norm(x.path+' '+x.f.name+' '+(x.artist||'')+' '+(x.title||'')).includes(t)));e('djSearchCount').textContent=list.length+' coincidencias de '+entries.length+' MP3 cargados'+(list.length>60?' · mostrando 60':'');e('djMatches').replaceChildren(...list.slice(0,60).map(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.f.name;b.title=x.path;b.onclick=()=>choose(x.f);return b}))}e('djSearch').addEventListener('input',search);e('djSearch').addEventListener('focus',search);document.querySelector('.side a[href="#metadataPanel"]').addEventListener('click',()=>{const p=e('metadataPanel');p.hidden=false;p.style.display='block';search()});for(const id of ['folder','files','folderB'])e(id)?.addEventListener('change',search);search()})();</script><script>(()=>{const e=id=>document.getElementById(id);let busy=false,stop=false,results=[],folderFiles=new Map(),playlist=[],playing=-1,previewUrl='';let folderScopes=[],folderScopeSerial=0;const folderIdentity=f=>JSON.stringify([f.webkitRelativePath||f.name,f.size,f.lastModified]);window.fhMixFolderScopes=()=>folderScopes.slice();const trackHashes=new WeakMap();
+</dialog><dialog id="fhSettings"><h2>⚙ Ajustes</h2><label for="fhTheme">Acabado visual</label><select id="fhTheme"><option value="silver">Titanium Luxury</option><option value="carbon">Carbon Black</option><option value="orange">Titanium Orange</option></select><button id="fhUpdate">Actualizar aplicación</button><form method="dialog"><button>Cerrar</button></form></dialog><dialog id="fhInfo"><h2>Ferhugar Music Premium Edition</h2><p><strong>Versión 6.34</strong> · Titanium DJ Studio</p><p>Analizador de BPM y tonalidad musical (estimaciones).</p><p>Aplicación local de análisis y comparación musical.</p><button type="button" id="fhInstallMusicAbout">Instalar Music por separado</button><form method="dialog"><button>Cerrar</button></form></dialog><script>(()=>{const e=id=>document.getElementById(id);e('fhGear').onclick=()=>{e('fhTheme').value=e('theme').value;e('fhSettings').showModal()};e('fhAbout').onclick=()=>e('fhInfo').showModal();e('fhTheme').onchange=()=>{e('theme').value=e('fhTheme').value;e('theme').dispatchEvent(new Event('change'))};e('fhUpdate').onclick=()=>e('refreshApp').click()})();</script><script>(()=>{const e=id=>document.getElementById(id);e('djAnalyze').onclick=async()=>{const f=window.djSelectedFile||e('djAudioFile').files[0];if(!f){e('djAnalysisStatus').textContent='Selecciona una canción primero.';return}const b=e('djAnalyze');b.disabled=true;e('djBpm').textContent=e('djKey').textContent='—';window.rgLast=NaN;for(const id of ['djRms','djPeak','djGain'])e(id).textContent='—';let ctx;try{if(f.size>100*1024*1024)throw Error('Archivo demasiado grande (máximo 100 MB).');e('djAnalysisStatus').textContent='Decodificando audio…';ctx=new AudioContext();let a,scale=1,verified=false;try{const bytes=window.fhShiftMp3(new Uint8Array(await f.arrayBuffer()),-8,true);a=await ctx.decodeAudioData(bytes.buffer);let q=0;for(let c=0;c<a.numberOfChannels;c++)for(const v of a.getChannelData(c))q=Math.max(q,Math.abs(v));if(q>=.9999)throw Error('Pico no verificable');scale=10**(8*1.505149978/20);verified=true;e('djPeakDiagnostic').textContent='Pico: análisis con atenuación temporal de 12 dB'}catch(err){e('djPeakDiagnostic').textContent='Analizador MP3: '+err.message;a=await ctx.decodeAudioData(await f.arrayBuffer())}let sum=0,peak=0,count=0;for(let ch=0;ch<a.numberOfChannels;ch++){const samples=a.getChannelData(ch);for(let i=0;i<samples.length;i++){const v=samples[i]*scale;sum+=v*v;peak=Math.max(peak,Math.abs(v));count++}}const rms=10*Math.log10(sum/count),pk=!verified&&peak>=.9999?NaN:20*Math.log10(peak);if(!Number.isFinite(pk))e('djPeak').textContent='No verificable (posible recorte)';if(Number.isFinite(rms)&&Number.isFinite(pk)){const gain=Math.min(-14-rms,-1-pk);e('djRms').textContent=rms.toFixed(1)+' dBFS';e('djPeak').textContent=pk.toFixed(1)+' dBFS';e('djGain').textContent=(gain>0?'+':'')+gain.toFixed(1)+' dB'}e('rgCurrent').textContent='Calculando…';window.rgLast=NaN;try{const off=new OfflineAudioContext(Math.min(2,a.numberOfChannels),Math.ceil(a.duration*48000),48000),src=off.createBufferSource();src.buffer=a;src.connect(off.destination);src.start();const b=await off.startRendering(),hop=4800,blocks=Math.floor(b.length/hop),energy=new Float64Array(blocks);for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);let x1=0,x2=0,y1=0,y2=0,u1=0,u2=0,v1=0,v2=0;for(let i=0;i<blocks*hop;i++){const z=x[i],y=1.53512485958697*z-2.69169618940638*x1+1.19839281085285*x2+1.69065929318241*y1-.73248077421585*y2;x2=x1;x1=z;y2=y1;y1=y;const v=y-2*u1+u2+1.99004745483398*v1-.99007225036621*v2;u2=u1;u1=y;v2=v1;v1=v;energy[Math.floor(i/hop)]+=v*v/hop}}const windows=[];for(let i=0;i+3<blocks;i++){const z=(energy[i]+energy[i+1]+energy[i+2]+energy[i+3])/4;if(z*scale*scale>10**((-70+.691)/10))windows.push(z)}if(windows.length){const mean=windows.reduce((p,q)=>p+q,0)/windows.length,gate=mean/10,kept=windows.filter(z=>z>=gate);window.rgLast=-.691+10*Math.log10(kept.reduce((p,q)=>p+q,0)/kept.length)+20*Math.log10(scale);e('rgCurrent').textContent=window.rgLast.toFixed(1)+' LUFS';const target=Math.max(-24,Math.min(-8,Number(e('rgTarget').value)||-16));const adj=Math.min(target-window.rgLast,-1-pk);e('rgAdvice').textContent=adj.toFixed(1)+' dB';e('djGain').textContent=Number.isFinite(adj)?adj.toFixed(1)+' dB':'Pico no verificable'}else e('rgCurrent').textContent='No disponible'}catch(err){e('rgCurrent').textContent='No disponible';e('rgAdvice').textContent='RMS alternativo'}if(window.fhStudioPrecompute){e('djAnalysisStatus').textContent='Midiendo pico verdadero…';await window.fhStudioPrecompute(f,a,scale,verified)}const rate=11025,n=Math.min(Math.floor(a.duration*rate),rate*90);if(n<rate*8)throw Error('Se necesitan al menos 8 segundos.');const x=new Float32Array(n),src=a.getChannelData(0),src2=a.numberOfChannels>1?a.getChannelData(1):src;for(let i=0;i<n;i++){let j=Math.floor(i*a.sampleRate/rate);x[i]=(src[j]+src2[j])/2}const hop=110,env=[];let prev=0;for(let i=0;i+hop<n;i+=hop){let p=0;for(let j=i;j<i+hop;j++)p+=x[j]*x[j];p=Math.log1p(1000*p/hop);env.push(Math.max(0,p-prev));prev=p}let best=-1,bpm=0;for(let t=70;t<=180;t+=.25){const lag=Math.round(60*rate/hop/t);let c=0,u=0,v=0;for(let j=lag;j<env.length;j++){c+=env[j]*env[j-lag];u+=env[j]**2;v+=env[j-lag]**2}c/=Math.sqrt(u*v)||1;if(c>best){best=c;bpm=t}}e('djBpm').textContent=best>.08?String(Math.round(bpm*10)/10):'No concluyente';e('djAnalysisStatus').textContent='Estimando tonalidad…';await new Promise(r=>setTimeout(r,20));const chroma=new Float64Array(12),N=2048;for(let start=0;start+N<n;start+=rate){for(let midi=43;midi<=83;midi++){const freq=440*2**((midi-69)/12),coef=2*Math.cos(2*Math.PI*freq/rate);let q1=0,q2=0;for(let j=0;j<N;j++){const q=x[start+j]*(.5-.5*Math.cos(2*Math.PI*j/(N-1)))+coef*q1-q2;q2=q1;q1=q}chroma[midi%12]+=Math.sqrt(Math.max(0,q1*q1+q2*q2-coef*q1*q2))}}const profiles=[[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17]],names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];let scores=[];const avg=chroma.reduce((a,b)=>a+b,0)/12;for(let m=0;m<2;m++)for(let k=0;k<12;k++){let c=0,u=0,v=0;const p=profiles[m],mean=p.reduce((a,b)=>a+b,0)/12;for(let j=0;j<12;j++){const aa=chroma[(j+k)%12]-avg,bb=p[j]-mean;c+=aa*bb;u+=aa*aa;v+=bb*bb}scores.push({c:c/(Math.sqrt(u*v)||1),name:names[k]+(m?' menor':' mayor')})}scores.sort((a,b)=>b.c-a.c);e('djKey').textContent=scores[0].c>.35?scores[0].name:'No concluyente';e('djAnalysisStatus').textContent='Estimación de los primeros '+Math.round(n/rate)+' segundos. El tempo puede aparecer a mitad o doble y la tonalidad puede variar.'}catch(err){e('djAnalysisStatus').textContent='No se pudo analizar: '+err.message}finally{if(ctx)ctx.close().catch(()=>{});b.disabled=false}}})();</script><script>(()=>{const e=id=>document.getElementById(id);const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();function choose(f){window.djSelectedFile=f;e('djChosen').textContent='Seleccionada: '+f.name;e('djBpm').textContent=e('djKey').textContent='—';e('djAnalysisStatus').textContent='Lista para analizar.'}e('djPick').onclick=()=>e('djAudioFile').click();e('djAudioFile').addEventListener('change',()=>{if(e('djAudioFile').files[0]){choose(e('djAudioFile').files[0]);if(e('djAudioFile').files.length>1)e('djChosen').textContent=e('djAudioFile').files.length+' canciones seleccionadas'}});function search(){const q=norm(e('djSearch').value).trim();const list=entries.filter(x=>q.split(/\s+/).every(t=>norm(x.path+' '+x.f.name+' '+(x.artist||'')+' '+(x.title||'')).includes(t)));e('djSearchCount').textContent=list.length+' coincidencias de '+entries.length+' MP3 cargados'+(list.length>60?' · mostrando 60':'');e('djMatches').replaceChildren(...list.slice(0,60).map(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.f.name;b.title=x.path;b.onclick=()=>choose(x.f);return b}))}e('djSearch').addEventListener('input',search);e('djSearch').addEventListener('focus',search);document.querySelector('.side a[href="#metadataPanel"]').addEventListener('click',()=>{const p=e('metadataPanel');p.hidden=false;p.style.display='block';search()});for(const id of ['folder','files','folderB'])e(id)?.addEventListener('change',search);search()})();</script><script>(()=>{const e=id=>document.getElementById(id);let busy=false,stop=false,results=[],folderFiles=new Map(),playlist=[],playing=-1,previewUrl='';let folderScopes=[],folderScopeSerial=0;const folderIdentity=f=>JSON.stringify([f.webkitRelativePath||f.name,f.size,f.lastModified]);window.fhMixFolderScopes=()=>folderScopes.slice();const trackHashes=new WeakMap();
 const trackKey=f=>JSON.stringify([String(f.name).toLowerCase(),f.size]);
 async function trackHash(f){
  if(!trackHashes.has(f)){trackHashes.set(f,(async()=>{const raw=await f.arrayBuffer();const sha=await crypto.subtle.digest('SHA-256',raw);return Array.from(new Uint8Array(sha),v=>v.toString(16).padStart(2,'0')).join('')})())}
@@ -1517,7 +1522,30 @@ function sessionBuild(anchor,tracks,limit,settings){
  }
  return out;
 }
-let sessionIds=[],sessionNotice='',sessionSnapshots=new Map(),sessionSavedId='',savedSetSerial=0;
+let sessionIds=[],sessionNotice='',sessionSnapshots=new Map(),sessionSavedId='',savedSetSerial=0,sessionMode='manual';
+const sessionDrafts={manual:null,advisor:null};
+function sessionDraftLength(mode){return mode===sessionMode?sessionIds.length:sessionDrafts[mode]?.ids.length||0}
+function sessionDraftSignature(mode){return mode===sessionMode?JSON.stringify([sessionIds,e('fhSetName').value,sessionSavedId]):JSON.stringify([sessionDrafts[mode]?.ids||[],sessionDrafts[mode]?.name||'',sessionDrafts[mode]?.savedId||''])}
+function stashSessionDraft(){
+ sessionDrafts[sessionMode]={ids:sessionIds.slice(),snapshots:new Map(sessionSnapshots),savedId:sessionSavedId,notice:sessionNotice,name:e('fhSetName').value,length:e('fhSetLength').value,maxLU:e('fhSetMaxLU').value,selected:e('fhSetSaved').value};
+}
+function switchSessionDraft(mode,redraw=true){
+ if(!['manual','advisor'].includes(mode))return;
+ if(mode!==sessionMode){
+  stashSessionDraft();sessionMode=mode;const previous=sessionDrafts[mode];
+  sessionIds=previous?.ids.slice()||[];sessionSnapshots=new Map(previous?.snapshots||[]);sessionSavedId=previous?.savedId||'';sessionNotice=previous?.notice||'';
+  e('fhSetName').value=previous?.name||'';e('fhSetLength').value=previous?.length||(mode==='advisor'?'20':'10');e('fhSetMaxLU').value=previous?.maxLU||'3';savedSetOptions(previous?.selected||'');
+ }
+ if(redraw){e('fhSetPlanner').open=true;render()}
+}
+function sessionModeRefresh(){
+ for(const mode of ['manual','advisor']){
+  const b=e(mode==='manual'?'fhSetModeManual':'fhSetModeAdvisor'),active=mode===sessionMode,n=sessionDraftLength(mode);
+  b.textContent=(mode==='manual'?'Mi sesión':'Sesión del asesor')+(n?' · '+n:'');b.setAttribute('aria-pressed',String(active));b.classList.toggle('setPrimary',active);
+ }
+ const manual=sessionMode==='manual';e('fhSetGenerate').hidden=!manual;e('fhSetLengthWrap').hidden=!manual;e('fhSetAdvisorBuild').hidden=manual;
+ e('fhSetModeHelp').textContent=manual?'Tu lista personal. Añade o reordena las pistas a tu gusto.':'Propuesta automática de la carpeta elegida. Puedes ajustar su orden o añadir pistas sin cambiar tu sesión personal.';
+}
 const sessionStoreKey='fhMusicSavedSetsV1';
 function fileIdentity(f){return f?{name:String(f.name||''),size:f.size,modified:f.lastModified,path:String(f.webkitRelativePath||'')}:null}
 function identityKey(i){return i?JSON.stringify([i.name,i.size,i.modified]):''}
@@ -1573,7 +1601,7 @@ function storedSets(){
 function saveSets(records){localStorage.setItem(sessionStoreKey,JSON.stringify(records))}
 function savedSetOptions(desired){
  const sel=e('fhSetSaved'),option=(v,label)=>{const a=document.createElement('option');a.value=v;a.textContent=label;return a};
- try{const items=storedSets().sort((a,b)=>Number(b.updated)-Number(a.updated)),selected=desired??sel.value;sel.replaceChildren(option('','Selecciona una sesión'),...items.map(t=>option(t.id,t.name+' · '+t.tracks.length+' pistas')));
+ try{e('fhSetSavedLabel').textContent=sessionMode==='manual'?'Mis sesiones guardadas':'Sesiones guardadas del asesor';const items=storedSets().filter(t=>(t.mode||'manual')===sessionMode).sort((a,b)=>Number(b.updated)-Number(a.updated)),selected=desired??sel.value;sel.replaceChildren(option('','Selecciona una sesión'),...items.map(t=>option(t.id,t.name+' · '+t.tracks.length+' pistas')));
   if(items.some(t=>t.id===selected))sel.value=selected;
   e('fhSetLoad').disabled=e('fhSetDelete').disabled=!sel.value;
  }catch(err){sel.replaceChildren(option('','No se pueden leer las sesiones'));e('fhSetLoad').disabled=e('fhSetDelete').disabled=true;sessionNotice='No se pueden leer las sesiones guardadas: '+err.message}
@@ -1582,18 +1610,18 @@ function saveSession(){
  const tracks=sessionCurrent();if(!tracks.length)return;
  const name=e('fhSetName').value.trim()||'Mi sesión DJ';
  try{
-  const records=storedSets(),same=records.find(t=>t.id===sessionSavedId&&t.name===name)||records.find(t=>t.name.toLowerCase()===name.toLowerCase());
+  const records=storedSets(),same=records.find(t=>(t.mode||'manual')===sessionMode&&t.id===sessionSavedId&&t.name===name)||records.find(t=>(t.mode||'manual')===sessionMode&&t.name.toLowerCase()===name.toLowerCase());
   if(same&&!confirm('¿Actualizar la sesión guardada «'+same.name+'»?'))return;
   if(!same&&records.length>=100){sessionNotice='Hay 100 sesiones guardadas. Elimina una que ya no necesites para guardar otra.';sessionRender();return}
   if(tracks.length>500){sessionNotice='La sesión supera el máximo de 500 pistas guardables.';sessionRender();return}
-  const record={id:same?.id||(globalThis.crypto?.randomUUID?.()||'set-'+Date.now()+'-'+Math.random().toString(36).slice(2)),name,updated:Date.now(),filters:sessionFilters(),tracks:tracks.map(t=>sessionSnapshots.get(t.id))};
+  const record={id:same?.id||(globalThis.crypto?.randomUUID?.()||'set-'+Date.now()+'-'+Math.random().toString(36).slice(2)),name,mode:sessionMode,updated:Date.now(),filters:sessionFilters(),tracks:tracks.map(t=>sessionSnapshots.get(t.id))};
   const next=records.filter(t=>t.id!==record.id);next.push(record);saveSets(next);sessionSavedId=record.id;e('fhSetName').value=name;savedSetOptions(record.id);sessionNotice='Sesión guardada: '+name+'.';
  }catch(err){sessionNotice='No se pudo guardar la sesión: '+err.message}
  sessionRender();
 }
 function loadSession(){
  try{
-  const record=storedSets().find(t=>t.id===e('fhSetSaved').value);if(!record)return;
+  const record=storedSets().find(t=>t.id===e('fhSetSaved').value&&(t.mode||'manual')===sessionMode);if(!record)return;
   if(sessionIds.length&&!confirm('¿Cargar otra sesión? El orden actual se sustituirá; las sesiones guardadas no se borrarán.'))return;
   sessionIds=[];sessionSnapshots=new Map();sessionSavedId=record.id;e('fhSetName').value=record.name;sessionRestoreFilters(record.filters);
   for(const track of record.tracks){const id='saved-set-'+(++savedSetSerial);sessionIds.push(id);sessionSnapshots.set(id,track)}
@@ -1603,7 +1631,7 @@ function loadSession(){
 }
 function deleteSavedSession(){
  try{
-  const records=storedSets(),id=e('fhSetSaved').value,record=records.find(t=>t.id===id);if(!record||!confirm('¿Eliminar la sesión guardada «'+record.name+'»? No se borrarán MP3 ni la lista actualmente abierta.'))return;
+  const records=storedSets(),id=e('fhSetSaved').value,record=records.find(t=>t.id===id&&(t.mode||'manual')===sessionMode);if(!record||!confirm('¿Eliminar la sesión guardada «'+record.name+'»? No se borrarán MP3 ni la lista actualmente abierta.'))return;
   saveSets(records.filter(t=>t.id!==id));if(sessionSavedId===id)sessionSavedId='';savedSetOptions('');sessionNotice='Sesión guardada eliminada.';
  }catch(err){sessionNotice='No se pudo eliminar: '+err.message}
  sessionRender();
@@ -1625,7 +1653,7 @@ function sessionTransition(previous,track,settings){
 }
 function sessionRender(){
  const panel=e('fhSetPlanner'),rows=e('fhSetRows'),summary=e('fhSetSummary'),tracks=sessionCurrent(),settings=plannerSettings(),A=get(selectA.value),B=get(selectB.value),busy=!!window.fhDJAnalysisBusy?.()||!!window.fhBatchExportBusy;
- e('fhSetGenerate').disabled=!A||list.length<2||busy||!!adding;e('fhSetAddA').disabled=!A||sessionIds.includes(A.id);e('fhSetAddB').disabled=!B||sessionIds.includes(B.id);e('fhSetExport').disabled=!tracks.length;e('fhSetM3u').disabled=!tracks.length;e('fhSetClear').disabled=!tracks.length;e('fhSetSave').disabled=!tracks.length;e('fhSetLinkFolder').disabled=!tracks.some(t=>!t.f)||busy||!!adding;
+ sessionModeRefresh();e('fhSetGenerate').disabled=sessionMode!=='manual'||!A||list.length<2||busy||!!adding;e('fhSetAddA').disabled=!A||sessionIds.includes(A.id);e('fhSetAddB').disabled=!B||sessionIds.includes(B.id);e('fhSetExport').disabled=!tracks.length;e('fhSetM3u').disabled=!tracks.length;e('fhSetClear').disabled=!tracks.length;e('fhSetSave').disabled=!tracks.length;e('fhSetLinkFolder').disabled=!tracks.some(t=>!t.f)||busy||!!adding;
  if(!panel.open)return;
  rows.replaceChildren();let caution=0,high=0;
  const transitions=tracks.map((t,i)=>sessionTransition(tracks[i-1],t,settings)),pending=tracks.filter(t=>!t.f).length;
@@ -1731,7 +1759,7 @@ function m3uDownload(){
 }
 // Folder advisor: exact bounded top ranking, with BPM-window pruning and cooperative pauses.
 const advisorFileKey=f=>JSON.stringify([f.webkitRelativePath||f.name,f.size,f.lastModified]);
-let advisorScopes=[],advisorScopeOptionsKey='',advisorJob=null,advisorResults=[],advisorPage=0,advisorResultKey='',advisorStatus='';
+let advisorScopes=[],advisorScopeOptionsKey='',advisorJob=null,advisorResults=[],advisorPage=0,advisorResultKey='',advisorStatus='',advisorLastComplete=false;
 const advisorPageSize=8;
 function advisorScopeList(tracks,registered){
  const scopes=registered.map(p=>({id:p.id,name:p.name,keys:p.keys,expected:p.keys.size}));
@@ -1816,22 +1844,97 @@ function advisorRenderRows(){
 }
 function advisorRefresh(){
  const scope=advisorGetScope(),config=advisorConfig(scope),busy=!!window.fhDJAnalysisBusy?.()||!!window.fhBatchExportBusy;
- if(advisorJob&&advisorJob.key!==config.key){advisorJob.cancel=true;advisorJob.changed=true}
- if(advisorResultKey&&advisorResultKey!==config.key){advisorResults=[];advisorResultKey='';advisorPage=0;advisorStatus='La carpeta o los filtros han cambiado. Busca de nuevo.';advisorRenderRows()}
+ if(advisorJob&&(advisorJob.key!==config.key||advisorJob.kind==='session'&&advisorJob.length!==Number(e('fhAdvisorSessionLength').value))){advisorJob.cancel=true;advisorJob.changed=true}
+ if(advisorResultKey&&advisorResultKey!==config.key){advisorResults=[];advisorResultKey='';advisorLastComplete=false;advisorPage=0;advisorStatus='La carpeta o los filtros han cambiado. Busca de nuevo.';advisorRenderRows()}
  const known=scope.tracks.filter(t=>finite(t.bpm)&&t.bpm>0).length;
  e('fhAdvisorScopeInfo').textContent=scope.name+' · '+scope.tracks.length+' de '+scope.expected+' archivos con resultados'+(known<scope.tracks.length?' · '+known+' con BPM válido':'')+' · '+(config.settings.harmonicOnly?'Camelot compatible':'Todas las tonalidades')+' · '+(finite(config.settings.maxPitch)?'±'+config.settings.maxPitch+' %':'Tempo sin límite')+' · '+(config.settings.projected?'Volumen Smart Balance previsto':'Volumen original');
- e('fhAdvisorRun').disabled=busy||!!advisorJob||known<2;e('fhAdvisorStop').disabled=!advisorJob;e('fhAdvisorStatus').textContent=advisorStatus|| (known<2?'Añade y analiza al menos dos MP3 de la carpeta.':'Lista para buscar las mejores parejas.');
+ e('fhAdvisorRun').disabled=busy||!!advisorJob||known<2;e('fhAdvisorSession').disabled=busy||!!advisorJob||known<2;e('fhAdvisorStop').disabled=!advisorJob;e('fhAdvisorStatus').textContent=advisorStatus|| (known<2?'Añade y analiza al menos dos MP3 de la carpeta.':'Lista para buscar las mejores parejas.');
 }
 async function advisorRun(){
  if(advisorJob||window.fhDJAnalysisBusy?.()||window.fhBatchExportBusy)return;
  const scope=advisorGetScope(),config=advisorConfig(scope);if(scope.tracks.length<2)return;
- const job={key:config.key,cancel:false,changed:false};advisorJob=job;advisorResults=[];advisorResultKey='';advisorPage=0;advisorStatus='Buscando parejas compatibles…';advisorRenderRows();advisorRefresh();
+ const job={key:config.key,cancel:false,changed:false};advisorJob=job;advisorResults=[];advisorResultKey='';advisorLastComplete=false;advisorPage=0;advisorStatus='Buscando parejas compatibles…';advisorRenderRows();advisorRefresh();
  const progress=e('fhAdvisorProgress');progress.hidden=false;progress.max=Math.max(1,scope.tracks.length);progress.value=0;
  try{
   const result=await advisorCalculate(scope.tracks,config.settings,config.maxLU,config.limit,{cancelled:()=>job.cancel,progress:(done,total,examined,matches)=>{progress.max=Math.max(1,total);progress.value=done;advisorStatus=done+' / '+total+' pistas · '+matches+' parejas compatibles';e('fhAdvisorStatus').textContent=advisorStatus}});
   if(job.changed||advisorConfig(advisorGetScope()).key!==job.key){advisorStatus='La carpeta o los filtros han cambiado. Busca de nuevo.'}
-  else{advisorResults=result.best;advisorResultKey=job.key;advisorStatus=(result.stopped?'Búsqueda detenida · resultados parciales: ':'')+result.matches+' parejas que cumplen los filtros · '+result.best.length+' recomendadas'+(result.usable<scope.tracks.length?' · '+(scope.tracks.length-result.usable)+' pistas sin BPM válido': '')+(result.matches?'':' · Amplía los filtros o revisa las mediciones.');advisorRenderRows()}
+  else{advisorResults=result.best;advisorResultKey=job.key;advisorLastComplete=!result.stopped;advisorStatus=(result.stopped?'Búsqueda detenida · resultados parciales: ':'')+result.matches+' parejas que cumplen los filtros · '+result.best.length+' recomendadas'+(result.usable<scope.tracks.length?' · '+(scope.tracks.length-result.usable)+' pistas sin BPM válido': '')+(result.matches?'':' · Amplía los filtros o revisa las mediciones.');advisorRenderRows()}
  }catch(err){advisorStatus='No se pudo completar la búsqueda: '+err.message}
+ finally{advisorJob=null;progress.hidden=true;advisorRefresh()}
+}
+// Explore multiple high-scoring seed pairs and extend both ends of each chain.
+async function advisorPlanSession(tracks,pairs,count,settings,maxLU,control){
+ count=Math.max(2,Math.min(30,Math.floor(count)||20));
+ if(!pairs.length)return {tracks:[],links:[],stopped:false,attempts:0};
+ const data=tracks.filter(t=>finite(t.bpm)&&t.bpm>0).map(t=>({bpm:t.bpm,t,k:keyInfo(t.key),p:settings.projected?settings.recommend(t):null})).sort((a,b)=>a.bpm-b.bpm||a.t.id.localeCompare(b.t.id)),byId=new Map(data.map(x=>[x.t.id,x])),cache=new Map();
+ let examined=0,last=performance.now();
+ async function neighbors(track,prepend){
+  const cacheKey=track.id+':'+(prepend?'in':'out');if(cache.has(cacheKey))return cache.get(cacheKey);
+  const a=byId.get(track.id),best=[];if(!a)return best;
+  for(const [lo,hi] of advisorRanges(a.bpm,settings.maxPitch)){
+   const [start,end]=advisorBounds(data,lo,hi);
+   for(let j=start;j<end;j++){
+    const b=data[j];examined++;
+    if((examined&255)===0&&performance.now()-last>=35){await new Promise(r=>setTimeout(r,0));last=performance.now();if(control.cancelled())return []}
+    if(a.t.id===b.t.id||settings.harmonicOnly&&(!a.k||!b.k||harm(a.k,b.k).color!=='#69dd96'))continue;
+    const projected=settings.projected&&finite(a.p?.lufs)&&finite(b.p?.lufs),delta=projected?Math.abs(a.p.lufs-b.p.lufs):finite(a.t.loudness)&&finite(b.t.loudness)?Math.abs(a.t.loudness-b.t.loudness):NaN;
+    if(finite(maxLU)&&(!finite(delta)||delta>maxLU))continue;
+    const A=prepend?b.t:a.t,B=prepend?a.t:b.t,p=rankCandidate(A,B,settings);if(!p)continue;
+    const pair={...p,A,B};
+    if(best.length>=count&&advisorPairOrder(pair,best.at(-1))>=0)continue;
+    let l=0,r=best.length;while(l<r){const m=(l+r)>>1;if(advisorPairOrder(pair,best[m])<0)r=m;else l=m+1}best.splice(l,0,pair);if(best.length>count)best.pop();
+   }
+  }
+  cache.set(cacheKey,best);return best;
+ }
+ const seeds=[],seedIds=new Set(),usedSeeds=new Set(),maxSeeds=12;
+ function addSeed(p){const key=p.A.id+'|'+p.B.id;if(usedSeeds.has(key)||seeds.length>=maxSeeds)return;seeds.push(p);usedSeeds.add(key);seedIds.add(p.A.id);seedIds.add(p.B.id)}
+ for(const p of pairs){if(seeds.length>=maxSeeds)break;if(!seedIds.has(p.A.id)&&!seedIds.has(p.B.id))addSeed(p)}
+ for(const p of pairs){if(seeds.length>=maxSeeds)break;addSeed(p)}
+ let best=null,attempts=0;
+ function choose(plan){
+  const min=Math.min(...plan.links.map(x=>x.score)),avg=plan.links.reduce((sum,x)=>sum+x.score,0)/plan.links.length;
+  const pitch=plan.links.reduce((sum,x)=>sum+Math.abs(x.t.adjust),0)/plan.links.length;
+  const p={...plan,min,avg,pitch};
+  if(!best||p.tracks.length>best.tracks.length||p.tracks.length===best.tracks.length&&(p.avg>best.avg||p.avg===best.avg&&(p.min>best.min||p.min===best.min&&p.pitch<best.pitch)))best=p;
+ }
+ for(const seed of seeds){
+  if(control.cancelled())return {...(best||{tracks:[],links:[]}),attempts,stopped:true};
+  const path=[seed.A,seed.B],links=[seed],used=new Set(path.map(t=>t.id));
+  while(path.length<count){
+   if(control.cancelled())return {...(best||{tracks:[],links:[]}),attempts,stopped:true};
+   const left=(await neighbors(path[0],true)).find(x=>!used.has(x.A.id)),right=(await neighbors(path.at(-1),false)).find(x=>!used.has(x.B.id));
+   if(!left&&!right)break;
+   if(left&&(!right||advisorPairOrder(left,right)<=0)){path.unshift(left.A);links.unshift(left);used.add(left.A.id)}
+   else{path.push(right.B);links.push(right);used.add(right.B.id)}
+  }
+  choose({tracks:path,links});attempts++;control.progress(attempts,seeds.length,best.tracks.length);
+  await new Promise(r=>setTimeout(r,0));last=performance.now();
+ }
+ return {...(best||{tracks:[],links:[]}),attempts,stopped:control.cancelled()};
+}
+async function advisorSessionRun(){
+ if(advisorJob||window.fhDJAnalysisBusy?.()||window.fhBatchExportBusy||adding)return;
+ const scope=advisorGetScope(),config=advisorConfig(scope),count=Math.max(2,Math.min(30,Number(e('fhAdvisorSessionLength').value)||20));if(scope.tracks.length<2)return;
+ if(sessionDraftLength('advisor')&&!confirm('¿Sustituir solo el borrador de la sesión del asesor? Tu sesión personal y las guardadas se conservarán.'))return;
+ const job={kind:'session',length:count,key:config.key,cancel:false,changed:false,draft:sessionDraftSignature('advisor')};advisorJob=job;advisorStatus='Preparando una sesión a partir de '+scope.name+'…';advisorRefresh();
+ const progress=e('fhAdvisorProgress');progress.hidden=false;progress.max=Math.max(1,scope.tracks.length);progress.value=0;
+ try{
+  let pairs=advisorResultKey===job.key&&advisorLastComplete?advisorResults:null;
+  if(!pairs){
+   const result=await advisorCalculate(scope.tracks,config.settings,config.maxLU,100,{cancelled:()=>job.cancel,progress:(done,total,examined,matches)=>{progress.max=Math.max(1,total);progress.value=done;advisorStatus='Buscando parejas de partida · '+done+' / '+total+' pistas · '+matches+' compatibles';e('fhAdvisorStatus').textContent=advisorStatus}});
+   if(job.cancel||result.stopped){advisorStatus='Generación detenida. Se conservaron ambas sesiones.';return}
+   pairs=result.best;advisorResults=pairs.slice(0,config.limit);advisorResultKey=job.key;advisorLastComplete=true;advisorPage=0;advisorRenderRows();
+  }
+  if(!pairs.length){advisorStatus='No hay parejas compatibles con los filtros de la carpeta. Se conservaron ambas sesiones.';return}
+  const plan=await advisorPlanSession(scope.tracks,pairs,count,config.settings,config.maxLU,{cancelled:()=>job.cancel,progress:(done,total,found)=>{progress.max=Math.max(1,total);progress.value=done;advisorStatus='Explorando órdenes · '+done+' / '+total+' · mejor cadena: '+found+' pistas';e('fhAdvisorStatus').textContent=advisorStatus}});
+  if(job.cancel||plan.stopped||advisorConfig(advisorGetScope()).key!==job.key){advisorStatus='Generación detenida o filtros modificados. Se conservaron ambas sesiones.';return}
+  if(plan.tracks.length<2){advisorStatus='No se encontró una cadena compatible. Se conservaron ambas sesiones.';return}
+  if(job.draft!==sessionDraftSignature('advisor')){advisorStatus='Has modificado el borrador del asesor durante la búsqueda. Se conservó tu sesión; genera otra cuando quieras.';return}
+  switchSessionDraft('advisor',false);sessionIds=plan.tracks.map(t=>t.id);sessionSnapshots=new Map();sessionSavedId='';e('fhSetName').value=('Sesión asesor · '+scope.name).slice(0,100);e('fhSetLength').value=String(count);e('fhSetMaxLU').value=e('fhAdvisorMaxLU').value;savedSetOptions('');
+  const detail=plan.tracks.length+' de '+count+' pistas · '+(finite(plan.avg)?Math.round(plan.avg):'—')+'/100 de puntuación media'+(finite(plan.min)?' · transición más baja '+Math.round(plan.min)+'/100':'');
+  sessionNotice=detail+(plan.tracks.length<count?' · Propuesta parcial: puedes ampliar filtros o añadir temas.':' · Orden sugerido por el asesor.');advisorStatus=detail+' · Sesión del asesor preparada.';e('fhSetPlanner').open=true;render();e('fhSetPlanner').scrollIntoView?.({behavior:'smooth',block:'start'});
+ }catch(err){advisorStatus='No se pudo completar la sesión: '+err.message}
  finally{advisorJob=null;progress.hidden=true;advisorRefresh()}
 }
 let smartPage=0,smartRanked=[],smartRef='';
@@ -1922,8 +2025,9 @@ e('fhSetSave').onclick=saveSession;e('fhSetLoad').onclick=loadSession;e('fhSetDe
 e('fhSetPlanner').addEventListener('toggle',()=>sessionRender());e('fhSetMaxLU').addEventListener('change',()=>sessionRender());
 e('fhSetAddA').onclick=()=>{sessionAdd(get(selectA.value));smartRender(get(selectA.value))};
 e('fhSetAddB').onclick=()=>{sessionAdd(get(selectB.value));smartRender(get(selectA.value))};
+e('fhSetModeManual').onclick=()=>switchSessionDraft('manual');e('fhSetModeAdvisor').onclick=()=>switchSessionDraft('advisor');e('fhSetAdvisorBuild').onclick=()=>{e('fhSmartMatch').open=true;e('fhFolderAdvisor').open=true;e('fhFolderAdvisor').scrollIntoView?.({behavior:'smooth',block:'start'});advisorRefresh()};
 e('fhSetGenerate').onclick=()=>{
- const a=get(selectA.value),count=Number(e('fhSetLength').value);if(!a||adding||window.fhDJAnalysisBusy?.()||window.fhBatchExportBusy)return;
+ const a=get(selectA.value),count=Number(e('fhSetLength').value);if(sessionMode!=='manual'||!a||adding||window.fhDJAnalysisBusy?.()||window.fhBatchExportBusy)return;
  if(sessionIds.length&&!confirm('¿Sustituir el orden de la sesión actual por una nueva propuesta?'))return;
  const result=sessionBuild(a,list,count,plannerSettings());sessionSnapshots=new Map();sessionSavedId='';sessionIds=result.map(t=>t.id);
  sessionNotice=result.length<count?'Propuesta parcial: solo '+result.length+' pistas cumplen la cadena de filtros. Amplía los filtros o añade pistas manualmente.':'Propuesta generada. Puedes cambiar el orden y comparar las transiciones.';
@@ -1937,8 +2041,8 @@ e('fhSetExport').onclick=()=>{
  const url=URL.createObjectURL(new Blob([sessionCSV(tracks,plannerSettings())],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  sessionNotice='CSV preparado para descarga.';sessionRender();
 };
-for(const id of ['fhAdvisorScope','fhAdvisorMaxLU','fhAdvisorLimit'])e(id).onchange=()=>advisorRefresh();
-e('fhAdvisorRun').onclick=advisorRun;e('fhAdvisorStop').onclick=()=>{if(advisorJob){advisorJob.cancel=true;advisorStatus='Deteniendo la búsqueda…';e('fhAdvisorStatus').textContent=advisorStatus}};
+for(const id of ['fhAdvisorScope','fhAdvisorMaxLU','fhAdvisorLimit','fhAdvisorSessionLength'])e(id).onchange=()=>advisorRefresh();
+e('fhAdvisorRun').onclick=advisorRun;e('fhAdvisorSession').onclick=advisorSessionRun;e('fhAdvisorStop').onclick=()=>{if(advisorJob){advisorJob.cancel=true;advisorStatus='Deteniendo la búsqueda…';e('fhAdvisorStatus').textContent=advisorStatus}};
 e('fhAdvisorPrev').onclick=()=>{advisorPage--;advisorRenderRows()};e('fhAdvisorNext').onclick=()=>{advisorPage++;advisorRenderRows()};
 e('fhFolderAdvisor').addEventListener('toggle',()=>advisorRefresh());
 window.fhAdvisorOpen=()=>{advisorRefresh();if(!e('fhAdvisorRun').disabled)advisorRun()};
