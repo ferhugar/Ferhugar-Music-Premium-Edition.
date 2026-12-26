@@ -1,7 +1,7 @@
 {
   "name": "Ferhugar Music Library Premium Edition",
   "short_name": "FH Music Library",
-  "id": "./",
+  "id": "/Ferhugar-Music-Premium-Edition./biblioteca/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
