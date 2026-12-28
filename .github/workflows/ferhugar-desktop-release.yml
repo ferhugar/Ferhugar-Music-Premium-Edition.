@@ -1,0 +1,42 @@
+name: Publicar instalador Studio Premium
+on:
+  push:
+    branches: [main]
+    paths:
+      - desktop-updates/latest.json
+      - .github/workflows/ferhugar-desktop-release.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verificar instalador y publicar versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          manifest=desktop-updates/latest.json
+          version="$(jq -er '.version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$manifest")"
+          name="$(jq -er '.name' "$manifest")"
+          expected="Ferhugar_Studio_Premium_${version}_Instalador.exe"
+          [[ "$name" == "$expected" ]]
+          [[ "$(jq -er '.schema' "$manifest")" == 1 ]]
+          sha="$(jq -er '.sha256 | select(test("^[0-9a-f]{64}$"))' "$manifest")"
+          file="desktop-updates/$name"
+          [[ "$(stat -c '%s' "$file")" == "$(jq -er '.size' "$manifest")" ]]
+          printf '%s  %s\n' "$sha" "$file" | sha256sum --check
+          if gh release view "v$version" --json assets > /tmp/desktop-release.json 2>/dev/null; then
+            jq -e --arg name "$name" '.assets | any(.name == $name)' /tmp/desktop-release.json >/dev/null
+            echo "La versión ya está publicada; no se sobrescribe."
+          else
+            gh release create "v$version" "$file" --target "$GITHUB_SHA" --title "Ferhugar Studio Premium $version" --notes "Instalador oficial de Windows x64, comprobación SHA-256 y conservación del catálogo local. La instalación requiere confirmación." --latest
+          fi
